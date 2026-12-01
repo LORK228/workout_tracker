@@ -39,3 +39,13 @@ endif()
 
 add_executable(workout_tracker src/main.cpp)
 target_link_libraries(workout_tracker PRIVATE workout_core)
+
+enable_testing()
+find_package(GTest REQUIRED)
+
+add_executable(workout_tests tests/WorkoutServiceTest.cpp)
+target_link_libraries(workout_tests PRIVATE
+    workout_core
+    GTest::gtest_main
+)
+add_test(NAME WorkoutUnitTests COMMAND workout_tests)
