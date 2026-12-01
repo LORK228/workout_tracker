@@ -35,16 +35,16 @@ ConsoleApp::ConsoleApp(service::WorkoutService& workoutService,
 
 void ConsoleApp::run() {
     std::cout << "==========================================\n"
-              << "       WORKOUT TRACKER (C++17 + PG)\n"
+              << "    ДНЕВНИК ТРЕНИРОВОК (C++17 + PG)\n"
               << "==========================================\n";
 
     while (true) {
         printMenu();
         int choice = -1;
         try {
-            choice = readInt("Select action: ");
+            choice = readInt("Выберите действие: ");
         } catch (const std::exception& ex) {
-            std::cout << "Input error: " << ex.what() << "\n";
+            std::cout << "Ошибка ввода: " << ex.what() << "\n";
             if (std::cin.eof()) {
                 break;
             }
@@ -52,7 +52,7 @@ void ConsoleApp::run() {
         }
 
         if (choice == 0) {
-            std::cout << "Stopping background monitor and exiting...\n";
+            std::cout << "Остановка фонового мониторинга и выход...\n";
             break;
         }
 
@@ -72,54 +72,54 @@ void ConsoleApp::run() {
                 case 12: handleExerciseProgress(); break;
                 case 13: handleShowStats(); break;
                 default:
-                    std::cout << "Unknown menu option. Enter a number from 0 to 13.\n";
+                    std::cout << "Неизвестный пункт меню. Введите число от 0 до 13.\n";
                     break;
             }
         } catch (const domain::DomainError& ex) {
-            std::cout << "[Validation/Domain Error] " << ex.what() << "\n";
+            std::cout << "[Ошибка валидации] " << ex.what() << "\n";
         } catch (const repository::RepositoryError& ex) {
-            std::cout << "[Database Error] " << ex.what() << "\n";
+            std::cout << "[Ошибка БД] " << ex.what() << "\n";
         } catch (const std::exception& ex) {
-            std::cout << "[Error] " << ex.what() << "\n";
+            std::cout << "[Ошибка] " << ex.what() << "\n";
         }
     }
 }
 
 void ConsoleApp::printMenu() const {
-    std::cout << "\n--- Exercises ---\n"
-              << "  1. Add exercise\n"
-              << "  2. List exercises\n"
-              << "  3. Update exercise\n"
-              << "  4. Delete exercise\n"
-              << "--- Workout Sessions ---\n"
-              << "  5. Create workout session\n"
-              << "  6. List workout sessions\n"
-              << "  7. View session details & sets\n"
-              << "  8. Update workout session\n"
-              << "  9. Delete workout session\n"
-              << "--- Sets & Analytics ---\n"
-              << " 10. Add set to session\n"
-              << " 11. Delete set\n"
-              << " 12. Exercise progress report (1RM & tonnage)\n"
-              << " 13. Overall summary (live & background cache)\n"
-              << "  0. Exit\n";
+    std::cout << "\n--- Упражнения ---\n"
+              << "  1. Добавить упражнение\n"
+              << "  2. Список упражнений\n"
+              << "  3. Изменить упражнение\n"
+              << "  4. Удалить упражнение\n"
+              << "--- Тренировочные сессии ---\n"
+              << "  5. Создать тренировку\n"
+              << "  6. Список тренировок\n"
+              << "  7. Подробности тренировки и подходы\n"
+              << "  8. Изменить тренировку\n"
+              << "  9. Удалить тренировку\n"
+              << "--- Подходы и аналитика ---\n"
+              << " 10. Добавить подход в тренировку\n"
+              << " 11. Удалить подход\n"
+              << " 12. Прогресс по упражнению (1RM и тоннаж)\n"
+              << " 13. Общая сводка (БД и фоновый кэш)\n"
+              << "  0. Выход\n";
 }
 
 void ConsoleApp::handleCreateExercise() {
-    const std::string name = readLine("Exercise name: ");
-    const std::string group = readLine("Muscle group: ");
+    const std::string name = readLine("Название упражнения: ");
+    const std::string group = readLine("Группа мышц: ");
     const auto created = service_.createExercise(name, group);
-    std::cout << "Created exercise #" << created.id()
+    std::cout << "Создано упражнение #" << created.id()
               << ": " << created.name() << " [" << created.muscleGroup() << "]\n";
 }
 
 void ConsoleApp::handleListExercises() {
     const auto items = service_.listExercises();
     if (items.empty()) {
-        std::cout << "No exercises found.\n";
+        std::cout << "Упражнения не найдены.\n";
         return;
     }
-    std::cout << "\nID | Name | Muscle Group\n"
+    std::cout << "\nID | Название | Группа мышц\n"
               << "------------------------------------------\n";
     for (const auto& ex : items) {
         std::cout << ex.id() << " | " << ex.name() << " | " << ex.muscleGroup() << "\n";
@@ -127,60 +127,60 @@ void ConsoleApp::handleListExercises() {
 }
 
 void ConsoleApp::handleUpdateExercise() {
-    const int id = readInt("Exercise ID to update: ");
-    const std::string name = readLine("New exercise name: ");
-    const std::string group = readLine("New muscle group: ");
+    const int id = readInt("ID упражнения для изменения: ");
+    const std::string name = readLine("Новое название упражнения: ");
+    const std::string group = readLine("Новая группа мышц: ");
     const auto updated = service_.updateExercise(id, name, group);
-    std::cout << "Updated exercise #" << updated.id()
+    std::cout << "Обновлено упражнение #" << updated.id()
               << ": " << updated.name() << " [" << updated.muscleGroup() << "]\n";
 }
 
 void ConsoleApp::handleDeleteExercise() {
-    const int id = readInt("Exercise ID to delete: ");
+    const int id = readInt("ID упражнения для удаления: ");
     service_.deleteExercise(id);
-    std::cout << "Deleted exercise #" << id << ".\n";
+    std::cout << "Удалено упражнение #" << id << ".\n";
 }
 
 void ConsoleApp::handleCreateSession() {
-    const std::string date = readLine("Session date (YYYY-MM-DD): ");
-    const int duration = readInt("Duration (minutes): ");
-    const std::string notes = readLine("Notes (optional): ");
+    const std::string date = readLine("Дата тренировки (ГГГГ-ММ-ДД): ");
+    const int duration = readInt("Длительность (в минутах): ");
+    const std::string notes = readLine("Заметки (необязательно): ");
     const auto created = service_.createSession(date, duration, notes);
     monitor_.triggerRefresh();
-    std::cout << "Created workout session #" << created.id()
-              << " on " << created.date() << " (" << created.durationMinutes() << " min)\n";
+    std::cout << "Создана тренировка #" << created.id()
+              << " от " << created.date() << " (" << created.durationMinutes() << " мин)\n";
 }
 
 void ConsoleApp::handleListSessions() {
     const auto sessions = service_.listSessions();
     if (sessions.empty()) {
-        std::cout << "No workout sessions found.\n";
+        std::cout << "Тренировки не найдены.\n";
         return;
     }
-    std::cout << "\nID | Date | Duration | Notes\n"
+    std::cout << "\nID | Дата | Длительность | Заметки\n"
               << "--------------------------------------------------\n";
     for (const auto& s : sessions) {
         std::cout << s.id() << " | " << s.date()
-                  << " | " << s.durationMinutes() << " min | " << s.notes() << "\n";
+                  << " | " << s.durationMinutes() << " мин | " << s.notes() << "\n";
     }
 }
 
 void ConsoleApp::handleViewSessionDetails() {
-    const int id = readInt("Workout session ID: ");
+    const int id = readInt("ID тренировки: ");
     const auto details = service_.getSessionDetails(id);
 
-    std::cout << "\nSession #" << details.session.id()
-              << " | Date: " << details.session.date()
-              << " | Duration: " << details.session.durationMinutes() << " min\n"
-              << "Notes: " << (details.session.notes().empty() ? "(none)" : details.session.notes()) << "\n";
+    std::cout << "\nТренировка #" << details.session.id()
+              << " | Дата: " << details.session.date()
+              << " | Длительность: " << details.session.durationMinutes() << " мин\n"
+              << "Заметки: " << (details.session.notes().empty() ? "(нет)" : details.session.notes()) << "\n";
 
     if (details.sets.empty()) {
-        std::cout << "No sets recorded in this session.\n";
+        std::cout << "В этой тренировке пока нет подходов.\n";
         return;
     }
 
-    std::cout << "\nSet ID | Exercise | Weight (kg) | Reps | Tonnage (kg) | Est. 1RM (kg)\n"
-              << "-----------------------------------------------------------------------\n";
+    std::cout << "\nID подхода | Упражнение | Вес (кг) | Повт. | Тоннаж (кг) | Расч. 1RM (кг)\n"
+              << "---------------------------------------------------------------------------\n";
     std::cout << std::fixed << std::setprecision(2);
     for (const auto& item : details.sets) {
         std::cout << item.set.id() << " | "
@@ -190,57 +190,57 @@ void ConsoleApp::handleViewSessionDetails() {
                   << item.set.tonnage() << " | "
                   << item.set.estimatedOneRepMax() << "\n";
     }
-    std::cout << "Total session tonnage: " << details.totalTonnageKg << " kg\n";
+    std::cout << "Суммарный тоннаж тренировки: " << details.totalTonnageKg << " кг\n";
 }
 
 void ConsoleApp::handleUpdateSession() {
-    const int id = readInt("Session ID to update: ");
-    const std::string date = readLine("New date (YYYY-MM-DD): ");
-    const int duration = readInt("New duration (minutes): ");
-    const std::string notes = readLine("New notes: ");
+    const int id = readInt("ID тренировки для изменения: ");
+    const std::string date = readLine("Новая дата (ГГГГ-ММ-ДД): ");
+    const int duration = readInt("Новая длительность (в минутах): ");
+    const std::string notes = readLine("Новые заметки: ");
     const auto updated = service_.updateSession(id, date, duration, notes);
-    std::cout << "Updated session #" << updated.id() << ".\n";
+    std::cout << "Обновлена тренировка #" << updated.id() << ".\n";
 }
 
 void ConsoleApp::handleDeleteSession() {
-    const int id = readInt("Session ID to delete: ");
+    const int id = readInt("ID тренировки для удаления: ");
     service_.deleteSession(id);
     monitor_.triggerRefresh();
-    std::cout << "Deleted workout session #" << id << ".\n";
+    std::cout << "Удалена тренировка #" << id << ".\n";
 }
 
 void ConsoleApp::handleAddSet() {
-    const int sessionId = readInt("Session ID: ");
-    const int exerciseId = readInt("Exercise ID: ");
-    const double weight = readDouble("Weight (kg): ");
-    const int reps = readInt("Reps: ");
+    const int sessionId = readInt("ID тренировки: ");
+    const int exerciseId = readInt("ID упражнения: ");
+    const double weight = readDouble("Вес (кг): ");
+    const int reps = readInt("Количество повторений: ");
     const auto created = service_.addSetToSession(sessionId, exerciseId, weight, reps);
     monitor_.triggerRefresh();
     std::cout << std::fixed << std::setprecision(2)
-              << "Added set #" << created.id()
-              << " (tonnage: " << created.tonnage()
-              << " kg, est. 1RM: " << created.estimatedOneRepMax() << " kg)\n";
+              << "Добавлен подход #" << created.id()
+              << " (тоннаж: " << created.tonnage()
+              << " кг, расч. 1RM: " << created.estimatedOneRepMax() << " кг)\n";
 }
 
 void ConsoleApp::handleDeleteSet() {
-    const int setId = readInt("Set ID to delete: ");
+    const int setId = readInt("ID подхода для удаления: ");
     service_.deleteSet(setId);
     monitor_.triggerRefresh();
-    std::cout << "Deleted set #" << setId << ".\n";
+    std::cout << "Удалён подход #" << setId << ".\n";
 }
 
 void ConsoleApp::handleExerciseProgress() {
-    const int exerciseId = readInt("Exercise ID: ");
+    const int exerciseId = readInt("ID упражнения: ");
     const auto progress = service_.getExerciseProgress(exerciseId);
 
     std::cout << std::fixed << std::setprecision(2)
-              << "\nProgress for: " << progress.exercise.name()
+              << "\nПрогресс по упражнению: " << progress.exercise.name()
               << " [" << progress.exercise.muscleGroup() << "]\n"
-              << "  Total sets:        " << progress.totalSets << "\n"
-              << "  Total reps:        " << progress.totalReps << "\n"
-              << "  Total tonnage:     " << progress.totalTonnageKg << " kg\n"
-              << "  Max weight lifted: " << progress.maxWeightKg << " kg\n"
-              << "  Best est. 1RM:     " << progress.bestEstimated1RM << " kg\n";
+              << "  Всего подходов:      " << progress.totalSets << "\n"
+              << "  Всего повторений:    " << progress.totalReps << "\n"
+              << "  Общий тоннаж:        " << progress.totalTonnageKg << " кг\n"
+              << "  Максимальный вес:    " << progress.maxWeightKg << " кг\n"
+              << "  Лучший расч. 1RM:    " << progress.bestEstimated1RM << " кг\n";
 }
 
 void ConsoleApp::handleShowStats() {
@@ -248,22 +248,22 @@ void ConsoleApp::handleShowStats() {
     const auto cached = monitor_.getSnapshot();
 
     std::cout << std::fixed << std::setprecision(2)
-              << "\n[Live Database Stats]\n"
-              << "  Sessions:      " << live.totalSessions << "\n"
-              << "  Sets:          " << live.totalSets << "\n"
-              << "  Total tonnage: " << live.totalTonnageKg << " kg\n";
+              << "\n[Актуальная статистика из БД]\n"
+              << "  Тренировок:          " << live.totalSessions << "\n"
+              << "  Подходов:            " << live.totalSets << "\n"
+              << "  Общий тоннаж:        " << live.totalTonnageKg << " кг\n";
 
-    std::cout << "\n[Background Monitor Snapshot]\n";
+    std::cout << "\n[Снимок фонового мониторинга]\n";
     if (cached.ready) {
-        std::cout << "  Last updated:  " << cached.lastUpdated << "\n"
-                  << "  Sessions:      " << cached.stats.totalSessions << "\n"
-                  << "  Sets:          " << cached.stats.totalSets << "\n"
-                  << "  Total tonnage: " << cached.stats.totalTonnageKg << " kg\n";
+        std::cout << "  Обновлено:           " << cached.lastUpdated << "\n"
+                  << "  Тренировок:          " << cached.stats.totalSessions << "\n"
+                  << "  Подходов:            " << cached.stats.totalSets << "\n"
+                  << "  Общий тоннаж:        " << cached.stats.totalTonnageKg << " кг\n";
     } else {
-        std::cout << "  Snapshot not ready yet.\n";
+        std::cout << "  Снимок ещё не готов.\n";
     }
     if (!cached.lastError.empty()) {
-        std::cout << "  Last worker warning: " << cached.lastError << "\n";
+        std::cout << "  Последнее предупреждение потока: " << cached.lastError << "\n";
     }
 }
 
@@ -271,7 +271,7 @@ std::string ConsoleApp::readLine(const std::string& prompt) {
     std::cout << prompt;
     std::string line;
     if (!std::getline(std::cin, line)) {
-        throw std::runtime_error("End of input stream.");
+        throw std::runtime_error("Достигнут конец входного потока.");
     }
     return trim(line);
 }
@@ -279,17 +279,17 @@ std::string ConsoleApp::readLine(const std::string& prompt) {
 int ConsoleApp::readInt(const std::string& prompt) {
     const std::string raw = readLine(prompt);
     if (raw.empty()) {
-        throw std::invalid_argument("Expected an integer value.");
+        throw std::invalid_argument("Ожидалось целое число.");
     }
     std::size_t pos = 0;
     int value = 0;
     try {
         value = std::stoi(raw, &pos);
     } catch (...) {
-        throw std::invalid_argument("Invalid integer: '" + raw + "'.");
+        throw std::invalid_argument("Некорректное целое число: '" + raw + "'.");
     }
     if (pos != raw.size()) {
-        throw std::invalid_argument("Unexpected characters in integer: '" + raw + "'.");
+        throw std::invalid_argument("Лишние символы в целом числе: '" + raw + "'.");
     }
     return value;
 }
@@ -297,7 +297,7 @@ int ConsoleApp::readInt(const std::string& prompt) {
 double ConsoleApp::readDouble(const std::string& prompt) {
     std::string raw = readLine(prompt);
     if (raw.empty()) {
-        throw std::invalid_argument("Expected a numeric value.");
+        throw std::invalid_argument("Ожидалось число.");
     }
     std::replace(raw.begin(), raw.end(), ',', '.');
     std::size_t pos = 0;
@@ -305,10 +305,10 @@ double ConsoleApp::readDouble(const std::string& prompt) {
     try {
         value = std::stod(raw, &pos);
     } catch (...) {
-        throw std::invalid_argument("Invalid number: '" + raw + "'.");
+        throw std::invalid_argument("Некорректное число: '" + raw + "'.");
     }
     if (pos != raw.size()) {
-        throw std::invalid_argument("Unexpected characters in number: '" + raw + "'.");
+        throw std::invalid_argument("Лишние символы в числе: '" + raw + "'.");
     }
     return value;
 }

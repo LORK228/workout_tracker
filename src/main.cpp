@@ -35,7 +35,7 @@ int main() {
         statsMonitor.stop();
         return 0;
     } catch (const std::exception& ex) {
-        std::cerr << "Fatal startup error: " << ex.what() << "\n";
+        std::cerr << "Критическая ошибка запуска: " << ex.what() << "\n";
         return 1;
     }
 }
