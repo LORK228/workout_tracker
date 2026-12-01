@@ -2,11 +2,11 @@
 
 #include <chrono>
 #include <condition_variable>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <thread>
 
-#include "config/DbConfig.h"
 #include "repository/IWorkoutRepository.h"
 
 namespace service {
@@ -20,7 +20,9 @@ struct StatsSnapshot {
 
 class StatsMonitor {
 public:
-    StatsMonitor(config::DbConfig dbConfig,
+    using StatsFetcher = std::function<repository::GlobalStats()>;
+
+    StatsMonitor(StatsFetcher fetcher,
                  std::chrono::seconds interval = std::chrono::seconds(10));
     ~StatsMonitor();
 
@@ -37,7 +39,7 @@ private:
     void refreshOnce();
     static std::string currentTimestamp();
 
-    config::DbConfig dbConfig_;
+    StatsFetcher fetcher_;
     std::chrono::seconds interval_;
 
     mutable std::mutex dataMutex_;

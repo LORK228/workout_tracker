@@ -19,7 +19,14 @@ int main() {
         repository::PgWorkoutRepository workoutRepo(connection);
 
         service::WorkoutService workoutService(exerciseRepo, workoutRepo);
-        service::StatsMonitor statsMonitor(dbConfig, std::chrono::seconds(10));
+        service::StatsMonitor statsMonitor(
+            [connStr = dbConfig.toConnectionString()]() {
+                repository::PgConnection bgConn(connStr);
+                repository::PgWorkoutRepository bgRepo(bgConn);
+                return bgRepo.getGlobalStats();
+            },
+            std::chrono::seconds(10)
+        );
         statsMonitor.start();
 
         cli::ConsoleApp app(workoutService, statsMonitor);

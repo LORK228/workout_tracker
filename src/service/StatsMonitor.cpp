@@ -1,17 +1,21 @@
 #include "service/StatsMonitor.h"
-#include "repository/PgConnection.h"
-#include "repository/PgWorkoutRepository.h"
 
 #include <ctime>
 #include <exception>
 #include <iomanip>
 #include <sstream>
+#include <stdexcept>
+#include <utility>
 
 namespace service {
 
-StatsMonitor::StatsMonitor(config::DbConfig dbConfig, std::chrono::seconds interval)
-    : dbConfig_(std::move(dbConfig)),
-      interval_(interval) {}
+StatsMonitor::StatsMonitor(StatsFetcher fetcher, std::chrono::seconds interval)
+    : fetcher_(std::move(fetcher)),
+      interval_(interval) {
+    if (!fetcher_) {
+        throw std::invalid_argument("StatsMonitor requires a valid stats fetcher.");
+    }
+}
 
 StatsMonitor::~StatsMonitor() {
     stop();
@@ -71,9 +75,7 @@ void StatsMonitor::run() {
 
 void StatsMonitor::refreshOnce() {
     try {
-        repository::PgConnection conn(dbConfig_.toConnectionString());
-        repository::PgWorkoutRepository repo(conn);
-        const repository::GlobalStats fresh = repo.getGlobalStats();
+        const repository::GlobalStats fresh = fetcher_();
 
         std::lock_guard<std::mutex> lock(dataMutex_);
         snapshot_.stats = fresh;

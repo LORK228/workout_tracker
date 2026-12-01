@@ -5,7 +5,7 @@
 #include <optional>
 #include <vector>
 
-#include "config/DbConfig.h"
+#include <thread>
 #include "domain/DomainError.h"
 #include "domain/Exercise.h"
 #include "domain/WorkoutSession.h"
@@ -234,11 +234,27 @@ TEST(WorkoutServiceTest, RejectsSetForMissingSessionOrExercise) {
     EXPECT_THROW(svc.addSetToSession(session.id(), 999, 80.0, 8), domain::DomainError);
 }
 
-TEST(StatsMonitorTest, StartsAndStopsGracefully) {
-    config::DbConfig cfg{"127.0.0.1", "1", "nonexistent", "user", "pass"};
-    service::StatsMonitor monitor(cfg, std::chrono::seconds(60));
+TEST(StatsMonitorTest, UpdatesSnapshotAndStopsGracefully) {
+    service::StatsMonitor monitor(
+        []() {
+            return repository::GlobalStats{2, 6, 1500.0};
+        },
+        std::chrono::seconds(60)
+    );
     monitor.start();
-    monitor.triggerRefresh();
+
+    service::StatsSnapshot snap;
+    for (int i = 0; i < 100; ++i) {
+        snap = monitor.getSnapshot();
+        if (snap.ready) {
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+
     monitor.stop();
-    SUCCEED();
+    EXPECT_TRUE(snap.ready);
+    EXPECT_EQ(snap.stats.totalSessions, 2u);
+    EXPECT_EQ(snap.stats.totalSets, 6u);
+    EXPECT_DOUBLE_EQ(snap.stats.totalTonnageKg, 1500.0);
 }
